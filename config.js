@@ -1,6 +1,6 @@
-// Paste your Supabase Project URL and public anon key here to sync data across all devices.
+// Paste your Supabase Project URL and public anon/publishable key here to sync data across all devices.
 // Leave empty to use local browser storage (localStorage) offline.
 window.SUPABASE_CONFIG = {
-  url: https://hvaneuzjcyytcmqdqeik.supabase.co/rest/v1/,
-  anonKey: sb_publishable_bJLzysrrPfS0HA_H60wbTg_Ew_3lXNm,
+  url: "https://hvaneuzjcyytcmqdqeik.supabase.co",
+  anonKey: "sb_publishable_bJLzysrrPfS0HA_H60wbTg_Ew_3lXNm",
 };

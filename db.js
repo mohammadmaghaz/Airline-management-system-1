@@ -32,15 +32,19 @@
      ======================================================================== */
   function getSupabaseConfig() {
     const cfg = window.SUPABASE_CONFIG || {};
-    const url = String(cfg.url || "").trim().replace(/\/+$/, "");
+    const url = String(cfg.url || "")
+      .trim()
+      .replace(/\/+$/, "")
+      .replace(/\/rest\/v1$/i, "");
     const anonKey = String(cfg.anonKey || "").trim();
     return url && anonKey ? { url, anonKey } : null;
   }
 
   async function sbFetch(cfg, path, options = {}) {
+    const isJwt = cfg.anonKey.split(".").length === 3;
     const headers = {
       apikey: cfg.anonKey,
-      Authorization: `Bearer ${cfg.anonKey}`,
+      ...(isJwt ? { Authorization: `Bearer ${cfg.anonKey}` } : {}),
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(options.headers || {}),
     };
