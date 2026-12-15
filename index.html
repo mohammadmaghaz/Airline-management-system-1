@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airline Management System</title>
+<script>
+/* apply the saved theme before first paint */
+try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "sky"; }
+catch (e) { document.documentElement.dataset.theme = "sky"; }
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-1.7L13.5 9V4.5a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.4l-2 1.5v1.3l3.5-.9 3.5.9v-1.3l-2-1.5v-4.4z"/></svg>
+  <b>Airline Management System</b><small>Operations console</small>
+  <div class="themes" role="group" aria-label="Colour theme">
+    <span>Theme</span>
+    <button class="swatch" data-theme="sky" title="Sky" aria-label="Sky theme"></button>
+    <button class="swatch" data-theme="sunset" title="Sunset" aria-label="Sunset theme"></button>
+    <button class="swatch" data-theme="emerald" title="Emerald" aria-label="Emerald theme"></button>
+    <button class="swatch" data-theme="violet" title="Violet" aria-label="Violet theme"></button>
+    <button class="swatch" data-theme="midnight" title="Midnight (dark)" aria-label="Midnight dark theme"></button>
+  </div>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <section class="banner">
+    <div>
+      <h2 id="title">Loading…</h2>
+      <p id="blurb"></p>
+      <span class="pill" id="count">0 records</span>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search this table" autocomplete="off">
+      <button id="refresh" type="button">Refresh</button>
+      <button id="export" type="button" class="solid">Export CSV</button>
+    </div>
+  </section>
+  <form id="form"></form>
+  <div class="wrap"><table id="grid"></table></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
