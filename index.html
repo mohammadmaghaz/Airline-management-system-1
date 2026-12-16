@@ -42,8 +42,42 @@ catch (e) { document.documentElement.dataset.theme = "sky"; }
   <div class="wrap"><table id="grid"></table></div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Airline AI Assistant Chatbot -->
+<button id="chat-fab" type="button" aria-expanded="false" aria-controls="chat-panel" title="Open Airline Assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  <span>Ask AI</span>
+  <i id="chat-dot" aria-hidden="true"></i>
+</button>
+
+<section id="chat-panel" class="chat-panel" aria-label="Airline Assistant" hidden>
+  <div class="chat-head">
+    <div class="chat-head-info">
+      <b>Airline Assistant</b>
+      <span id="chat-status" class="chat-status">Checking .env…</span>
+    </div>
+    <div class="chat-head-actions">
+      <button id="chat-refresh-status" type="button" title="Re-check .env key">↻</button>
+      <button id="chat-clear" type="button" title="Clear conversation">Clear</button>
+      <button id="chat-close" type="button" aria-label="Close chat" title="Close">✕</button>
+    </div>
+  </div>
+  <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+  <div id="chat-chips" class="chat-chips">
+    <button type="button" data-prompt="Summarize all records in the airline database.">Summarize DB</button>
+    <button type="button" data-prompt="Which flights are scheduled, delayed, or cancelled?">Flight statuses</button>
+    <button type="button" data-prompt="Calculate total paid revenue and pending payments.">Revenue summary</button>
+    <button type="button" data-prompt="Explain how Person, Passenger, and Employee tables relate.">Explain schema</button>
+  </div>
+  <form id="chat-form" class="chat-form">
+    <textarea id="chat-input" rows="1" placeholder="Ask about flights, bookings, or anything…" autocomplete="off"></textarea>
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+</section>
+
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="app.js"></script>
+<script src="chatbot.js"></script>
 </body>
 </html>
