@@ -27,6 +27,7 @@
   const history = [];
   let busy = false;
   let backendReady = false;
+  let backendReachable = false;
 
   function chatApiBase() {
     const configured = String(window.CHAT_API_URL || "").trim().replace(/\/+$/, "");
@@ -160,13 +161,15 @@
     statusEl.textContent = "Checking connection…";
     dotEl.className = "";
     backendReady = false;
+    backendReachable = false;
 
     const base = chatApiBase();
-    if (base || isLocalhost()) {
+    if (base || window.location.protocol !== "file:") {
       try {
         const res = await fetch(`${base}/api/chat/status`);
         const contentType = res.headers.get("content-type") || "";
         if (res.ok && contentType.includes("application/json")) {
+          backendReachable = true;
           const data = await res.json();
           if (data.configured) {
             backendReady = true;
@@ -175,7 +178,9 @@
             return;
           }
           if (!getSavedBrowserKey()) {
-            statusEl.textContent = "Paste OPENROUTER_API_KEY in .env";
+            statusEl.textContent = isLocalhost()
+              ? "Paste OPENROUTER_API_KEY in .env"
+              : "Add OPENROUTER_API_KEY in Vercel Env (or click Key)";
             dotEl.className = "warn";
             return;
           }
@@ -302,9 +307,11 @@
           keyInput.focus();
           addMessage(
             "error",
-            isLocalhost()
-              ? "No backend connected. Either paste `OPENROUTER_API_KEY` in `.env` and run `python app.py`, or paste your OpenRouter key in the **Key** box above."
-              : "GitHub Pages hosts static files only (it cannot run `.env` / `app.py`). Paste your OpenRouter API key in the **Key** box above (saved only in this browser), or set `CHAT_API_URL` in `config.js`."
+            backendReachable
+              ? "Backend connected, but `OPENROUTER_API_KEY` is not set in Environment Variables (`.env` locally or Vercel Settings -> Environment Variables). Add it there or paste a key in the **Key** box above."
+              : isLocalhost()
+                ? "No backend connected. Either paste `OPENROUTER_API_KEY` in `.env` and run `python app.py`, or paste your OpenRouter key in the **Key** box above."
+                : "Static host detected (cannot run `.env` / `app.py`). Paste your OpenRouter API key in the **Key** box above (saved only in this browser), or set `CHAT_API_URL` in `config.js`."
           );
           return;
         }
