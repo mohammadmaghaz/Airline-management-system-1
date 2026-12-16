@@ -285,6 +285,11 @@
           body: JSON.stringify({ messages: history, context }),
         });
         data = await res.json().catch(() => ({}));
+        if (res.status === 405) {
+          backendReady = false;
+          keyBar.hidden = false;
+          throw new Error("This static host (GitHub Pages) cannot run app.py (HTTP 405). Click Save in the Key bar above to paste your OpenRouter key directly in the browser.");
+        }
         if (!res.ok) {
           throw new Error(data.error || `Request failed (${res.status})`);
         }
