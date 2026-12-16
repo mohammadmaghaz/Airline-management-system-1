@@ -28,6 +28,7 @@
   let busy = false;
   let backendReady = false;
   let backendReachable = false;
+  let backendError = "";
 
   function chatApiBase() {
     const configured = String(window.CHAT_API_URL || "").trim().replace(/\/+$/, "");
@@ -162,6 +163,7 @@
     dotEl.className = "";
     backendReady = false;
     backendReachable = false;
+    backendError = "";
 
     const base = chatApiBase();
     if (base || window.location.protocol !== "file:") {
@@ -184,6 +186,9 @@
             dotEl.className = "warn";
             return;
           }
+        } else if (res.status >= 500) {
+          backendReachable = true;
+          backendError = `Serverless API error (HTTP ${res.status}) on ${base || ""}/api/chat/status.`;
         }
       } catch (e) {
         /* Backend not running (e.g. GitHub Pages static site) — fall back to browser key */
@@ -283,6 +288,10 @@
       const context = await collectDatabaseContext();
       let data;
 
+      if (!backendReady && !getSavedBrowserKey()) {
+        await refreshStatus();
+      }
+
       if (backendReady) {
         const res = await fetch(`${chatApiBase()}/api/chat`, {
           method: "POST",
@@ -293,7 +302,7 @@
         if (res.status === 405) {
           backendReady = false;
           keyBar.hidden = false;
-          throw new Error("This static host (GitHub Pages) cannot run app.py (HTTP 405). Click Save in the Key bar above to paste your OpenRouter key directly in the browser.");
+          throw new Error("This static host (GitHub Pages) cannot run the backend (HTTP 405). Click Save in the Key bar above to paste your OpenRouter key directly in the browser.");
         }
         if (!res.ok) {
           throw new Error(data.error || `Request failed (${res.status})`);
@@ -307,11 +316,13 @@
           keyInput.focus();
           addMessage(
             "error",
-            backendReachable
-              ? "Backend connected, but `OPENROUTER_API_KEY` is not set in Environment Variables (`.env` locally or Vercel Settings -> Environment Variables). Add it there or paste a key in the **Key** box above."
-              : isLocalhost()
-                ? "No backend connected. Either paste `OPENROUTER_API_KEY` in `.env` and run `python app.py`, or paste your OpenRouter key in the **Key** box above."
-                : "Static host detected (cannot run `.env` / `app.py`). Paste your OpenRouter API key in the **Key** box above (saved only in this browser), or set `CHAT_API_URL` in `config.js`."
+            backendError
+              ? `${backendError} Check your Vercel Function logs or paste a key in the **Key** box above.`
+              : backendReachable
+                ? "Backend connected, but `OPENROUTER_API_KEY` is not set in Environment Variables (`.env` locally or Vercel Settings -> Environment Variables). Add it there and redeploy, or paste a key in the **Key** box above."
+                : isLocalhost()
+                  ? "No backend connected. Either paste `OPENROUTER_API_KEY` in `.env` and run `python app.py`, or paste your OpenRouter key in the **Key** box above."
+                  : "Static host detected (no `/api/chat/status` endpoint found). Paste your OpenRouter API key in the **Key** box above (saved only in this browser), or check that the `api/` folder is deployed on Vercel."
           );
           return;
         }
