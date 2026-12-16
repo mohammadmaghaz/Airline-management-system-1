@@ -57,11 +57,17 @@ catch (e) { document.documentElement.dataset.theme = "sky"; }
       <span id="chat-status" class="chat-status">Checking .env…</span>
     </div>
     <div class="chat-head-actions">
-      <button id="chat-refresh-status" type="button" title="Re-check .env key">↻</button>
+      <button id="chat-key-btn" type="button" title="Set OpenRouter API key in browser">Key</button>
+      <button id="chat-refresh-status" type="button" title="Re-check connection">↻</button>
       <button id="chat-clear" type="button" title="Clear conversation">Clear</button>
       <button id="chat-close" type="button" aria-label="Close chat" title="Close">✕</button>
     </div>
   </div>
+  <form id="chat-keybar" class="chat-keybar" hidden>
+    <input id="chat-key-input" type="password" placeholder="Paste OpenRouter key (sk-or-v1-...)" autocomplete="off">
+    <button id="chat-key-save" type="submit">Save</button>
+    <button id="chat-key-clear" type="button" title="Remove saved browser key">Remove</button>
+  </form>
   <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
   <div id="chat-chips" class="chat-chips">
     <button type="button" data-prompt="Summarize all records in the airline database.">Summarize DB</button>

@@ -1,7 +1,11 @@
 # Backend: Flask + SQL Server + AI Chatbot (.env).  Run: python app.py
 from flask import Flask, request, jsonify, send_from_directory, make_response
-import os, pyodbc, requests
+import os, requests
 from datetime import datetime
+try:
+    import pyodbc
+except ImportError:
+    pyodbc = None
 
 CONN = (r"DRIVER={ODBC Driver 18 for SQL Server};SERVER=.\SQLEXPRESS;"
         "DATABASE=AirlineFullDB;Trusted_Connection=yes;TrustServerCertificate=yes")
@@ -356,6 +360,8 @@ def schema():
 @app.route("/api/<table>", methods=["GET", "POST"])
 @app.route("/api/<table>/<int:rid>", methods=["PUT", "DELETE"])
 def crud(table, rid=None):
+    if pyodbc is None:
+        return jsonify(error="pyodbc is not installed on this server."), 501
     if table not in TABLES:
         return jsonify(error="Unknown table"), 404
     cols, key = TABLES[table], TABLES[table][0]
@@ -394,4 +400,4 @@ def crud(table, rid=None):
         con.close()
 
 if __name__ == "__main__":
-    app.run()
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
